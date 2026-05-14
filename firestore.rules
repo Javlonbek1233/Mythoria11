@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- User Rules ---
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.keys().hasAll(['uid', 'level', 'experience', 'gold']) &&
+               data.uid == request.auth.uid &&
+               data.level is int && data.level >= 0 &&
+               data.experience is int && data.experience >= 0 &&
+               data.gold is int && data.gold >= 0;
+      }
+
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().uid == existing().uid &&
+                    incoming().createdAt == existing().createdAt;
+    }
+
+    // --- Inventory Rules ---
+    match /users/{userId}/inventory/{itemId} {
+      function isValidItem(data) {
+        return data.userId == request.auth.uid &&
+               data.itemId is string && data.itemId.size() <= 64 &&
+               data.name is string && data.name.size() <= 100 &&
+               data.type in ['weapon', 'potion', 'scroll', 'artifact'] &&
+               data.rarity in ['common', 'rare', 'epic', 'legendary'];
+      }
+
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidItem(incoming()) && incoming().acquiredAt == request.time;
+      allow update: if false; // Items are typically immutable once acquired, or handled by specific actions
+      allow delete: if isOwner(userId);
+    }
+
+    // --- Quest Rules ---
+    match /users/{userId}/quests/{questId} {
+      function isValidQuest(data) {
+        return data.userId == request.auth.uid &&
+               data.questId is string && data.questId.size() <= 64 &&
+               data.status in ['available', 'active', 'completed', 'failed'];
+      }
+
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidQuest(incoming());
+      allow update: if isOwner(userId) && isValidQuest(incoming()) && 
+                    incoming().userId == existing().userId &&
+                    incoming().questId == existing().questId;
+    }
+
+    // --- Lore Rules ---
+    match /users/{userId}/lore/{loreId} {
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && incoming().userId == request.auth.uid && incoming().unlockedAt == request.time;
+    }
+  }
+}

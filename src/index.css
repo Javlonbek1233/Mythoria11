@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cinzel", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-fantasy-gold: #D4AF37;
+  --color-fantasy-blood: #E74C3C;
+  --color-fantasy-obsidian: #0A0B0E;
+  --color-fantasy-card: #0F1116;
+  --color-fantasy-border: #2D2418;
+  --color-fantasy-mana: #4A90E2;
+  --color-fantasy-stamina: #2ECC71;
+}
+
+@layer base {
+  body {
+    @apply bg-fantasy-obsidian text-[#E0D7C1] antialiased font-sans overflow-hidden h-screen w-screen;
+  }
+  
+  h1, h2, h3, h4, .font-cinzel {
+    @apply font-serif;
+  }
+}
+
+.bento-card {
+  @apply bg-fantasy-card border border-fantasy-border rounded-2xl shadow-xl overflow-hidden relative transition-all duration-300;
+}
+
+.bento-card:hover {
+  @apply border-fantasy-gold/40 shadow-[0_0_20px_rgba(212,175,55,0.1)];
+}
+
+.glow-gold {
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+}
+
+.glow-text-gold {
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+}
+
+.glass-morphism {
+  @apply bg-fantasy-obsidian/80 backdrop-blur-md border border-fantasy-border;
+}

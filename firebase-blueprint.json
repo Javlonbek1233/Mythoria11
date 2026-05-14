@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User's game progress and stats",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "level": { "type": "integer" },
+        "experience": { "type": "integer" },
+        "gold": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "level", "experience", "gold"]
+    },
+    "Item": {
+      "title": "Inventory Item",
+      "description": "An item owned by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["weapon", "potion", "scroll", "artifact"] },
+        "rarity": { "type": "string", "enum": ["common", "rare", "epic", "legendary"] },
+        "acquiredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemId", "name", "type", "rarity"]
+    },
+    "Quest": {
+      "title": "User Quest",
+      "description": "Progress of a specific quest for a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questId": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "active", "completed", "failed"] },
+        "progress": { "type": "integer" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questId", "status"]
+    },
+    "UnlockedLore": {
+      "title": "Unlocked Lore",
+      "description": "Lore entries discovered by the user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "loreId": { "type": "string" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "loreId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": "Item",
+      "description": "User's items"
+    },
+    "/users/{userId}/quests/{questId}": {
+      "schema": "Quest",
+      "description": "User's quest progress"
+    },
+    "/users/{userId}/lore/{loreId}": {
+      "schema": "UnlockedLore",
+      "description": "User's discovered lore"
+    }
+  }
+}
